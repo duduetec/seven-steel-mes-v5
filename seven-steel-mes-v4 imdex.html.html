@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven Steel – MES System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=JetBrains+Mono:wght@300;400;600&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sb: 300px;
+    --bg:#090b0e;--bg2:#0f1318;--bg3:#151b22;--bg4:#1c242d;
+    --border:#2a3540;--border2:#3a4a58;
+    --accent:#e8a020;--accent2:#f0c060;
+    --steel:#4a9ebb;--steel2:#6db8d4;
+    --green:#3dba6e;--red:#e05050;--yellow:#e8c030;
+    --text:#c8d8e0;--text2:#7a9aaa;--text3:#4a6070;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(74,158,187,.015) 80px,rgba(74,158,187,.015) 81px),
+    repeating-linear-gradient(0deg,transparent,transparent 80px,rgba(74,158,187,.015) 80px,rgba(74,158,187,.015) 81px)}
+  .shell{display:flex;min-height:100vh;position:relative;z-index:1}
+
+  /* ── SIDEBAR ── */
+  .sidebar{width:var(--sb);min-height:100vh;background:linear-gradient(180deg,#0b0e14 0%,#0f1318 100%);
+    border-right:1px solid var(--border);display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+
+  .sidebar-brand{padding:30px 26px 24px;border-bottom:2px solid rgba(232,160,32,.2);
+    cursor:pointer;position:relative;overflow:hidden;transition:background .2s}
+  .sidebar-brand:hover{background:rgba(232,160,32,.03)}
+  .sidebar-brand::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,var(--accent),transparent);opacity:.5}
+
+  .brand-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:38px;
+    letter-spacing:6px;color:var(--accent);text-transform:uppercase;line-height:1;
+    text-shadow:0 0 50px rgba(232,160,32,.3)}
+  .brand-divider{width:40px;height:2px;background:var(--accent);margin:8px 0;opacity:.4}
+  .brand-sub{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:6px;
+    color:var(--text3);text-transform:uppercase}
+  .brand-pill{display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+    padding:5px 12px;background:rgba(232,160,32,.08);border:1px solid rgba(232,160,32,.2);
+    border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent)}
+  .brand-pill::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  .brand-hint{font-size:9px;color:var(--text3);margin-top:8px;letter-spacing:.5px;opacity:.55}
+
+  .nav-section{padding:16px 0 4px}
+  .nav-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;
+    color:var(--text3);padding:0 26px 8px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:13px;padding:11px 26px;cursor:pointer;
+    transition:all .2s;border-left:2px solid transparent;font-size:14px;color:var(--text2)}
+  .nav-item:hover{background:var(--bg3);color:var(--text)}
+  .nav-item.active{background:rgba(232,160,32,.08);border-left-color:var(--accent);color:var(--accent)}
+  .nav-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .nav-item svg{transition:transform .2s}
+  .nav-item:hover svg{transform:scale(1.1)}
+  .nav-item.active svg{filter:drop-shadow(0 0 4px var(--accent))}
+
+  /* ── DASHBOARD NAV CARDS ── */
+  .dash-nav-card{
+    background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+    padding:22px 20px 18px;cursor:pointer;transition:all .25s;
+    display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+  }
+  .dash-nav-card:hover{background:var(--bg3);border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+  .dash-nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .25s}
+  .dash-nav-card:hover::before{opacity:.6}
+  .dash-nav-icon{width:64px;height:64px;border-radius:12px;border:1px solid;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  .dash-nav-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.5px;color:var(--text);line-height:1.15}
+  .dash-nav-sub{font-size:11px;color:var(--text3);line-height:1.4}
+  .dash-nav-arrow{font-size:16px;color:var(--border2);position:absolute;bottom:16px;right:18px;transition:all .25s}
+  .dash-nav-card:hover .dash-nav-arrow{color:var(--accent);right:14px}
+
+  .sidebar-footer{margin-top:auto;padding:16px 26px;border-top:1px solid var(--border)}
+  .sys-status{font-size:11px;color:var(--text3)}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,80,80,.5)}50%{box-shadow:0 0 0 6px rgba(224,80,80,0)}}
+
+  /* ── MAIN ── */
+  .main{margin-left:var(--sb);flex:1;padding:24px 28px}
+
+  /* ── TOPBAR ── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .topbar-left{display:flex;align-items:center;gap:14px}
+  .btn-home{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:4px;
+    border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;
+    font-weight:600;cursor:pointer;transition:all .2s}
+  .btn-home:hover{border-color:var(--accent);color:var(--accent);background:rgba(232,160,32,.06)}
+  .page-title{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;letter-spacing:1px}
+  .page-title span{color:var(--accent)}
+  .topbar-right{display:flex;gap:10px;align-items:center}
+  .badge{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:5px 12px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2)}
+  .badge.live{border-color:var(--green);color:var(--green)}
+  .save-indicator{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);
+    opacity:0;transition:opacity .4s;letter-spacing:1px}
+  .save-indicator.show{opacity:1}
+
+  /* ── SCREENS ── */
+  .screen{display:none}.screen.active{display:block}
+
+  /* ── CARDS / GRIDS ── */
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:20px}
+  .card-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+  .card-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .card-title-row .card-title{margin-bottom:0}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+  .section-row{display:flex;gap:16px;margin-bottom:20px}
+  .section-row .card{flex:1}
+
+  /* ── KPI ── */
+  .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:18px 20px;position:relative;overflow:hidden}
+  .kpi::after{content:'';position:absolute;top:0;right:0;bottom:0;width:3px;background:var(--accent)}
+  .kpi.steel::after{background:var(--steel)}.kpi.green::after{background:var(--green)}.kpi.red::after{background:var(--red)}
+  .kpi-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  .kpi-value{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:var(--text);line-height:1}
+  .kpi-unit{font-size:14px;color:var(--text2);margin-left:4px}
+  .kpi-trend{font-size:11px;margin-top:6px}
+  .kpi-trend.up{color:var(--green)}.kpi-trend.down{color:var(--red)}.kpi-trend.neutral{color:var(--text3)}
+
+  /* ── OEE ── */
+  .oee-wrap{display:flex;align-items:center;gap:24px}
+  .gauge-container{position:relative;width:120px;height:120px;flex-shrink:0}
+  .gauge-svg{transform:rotate(-90deg)}
+  .gauge-bg{fill:none;stroke:var(--bg4);stroke-width:10}
+  .gauge-fill{fill:none;stroke-width:10;stroke-linecap:round}
+  .gauge-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif}
+  .gauge-pct{font-size:26px;font-weight:700}
+  .gauge-lbl{font-size:9px;color:var(--text3);letter-spacing:2px}
+  .oee-breakdown{flex:1}
+  .oee-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .oee-row-label{font-size:12px;color:var(--text2);width:110px}
+  .oee-bar-wrap{flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+  .oee-bar{height:100%;border-radius:3px}
+  .oee-row-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);width:40px;text-align:right}
+
+  /* ── PIPELINE ── */
+  .pipeline{display:flex;align-items:stretch;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+  .pipe-stage{flex:1;min-width:95px;background:var(--bg2);border:1px solid var(--border);border-right:none;
+    padding:12px 10px;position:relative;cursor:pointer;transition:background .2s}
+  .pipe-stage:first-child{border-radius:6px 0 0 6px}.pipe-stage:last-child{border-right:1px solid var(--border);border-radius:0 6px 6px 0}
+  .pipe-stage:hover{background:var(--bg3)}
+  .pipe-arrow{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:20px;
+    z-index:2;color:var(--border2);font-size:18px;line-height:20px;text-align:center}
+  .pipe-icon{font-size:18px;margin-bottom:4px}
+  .pipe-name{font-size:10px;font-weight:600;color:var(--text);line-height:1.2}
+  .pipe-count{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--accent);line-height:1;margin-top:4px}
+  .pipe-unit{font-size:9px;color:var(--text3)}
+
+  /* ── TABLE ── */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;
+    letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap}
+  tbody tr{border-bottom:1px solid rgba(42,53,64,.5);transition:background .15s}
+  tbody tr:hover{background:var(--bg3)}
+  tbody td{padding:10px 14px;color:var(--text2);vertical-align:middle}
+  tbody td:first-child{color:var(--text);font-weight:500}
+
+  /* ── STATUS ── */
+  .status{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:.5px}
+  .status.ok{background:rgba(61,186,110,.12);color:var(--green)}
+  .status.progress{background:rgba(74,158,187,.12);color:var(--steel)}
+  .status.warn{background:rgba(232,192,48,.12);color:var(--yellow)}
+  .status.stop{background:rgba(224,80,80,.12);color:var(--red)}
+  .status.idle{background:rgba(122,154,170,.1);color:var(--text2)}
+
+  /* ── BUTTONS ── */
+  .btn{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+  .btn-accent{background:var(--accent);color:#000}.btn-accent:hover{background:var(--accent2)}
+  .btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--border2);color:var(--text)}
+  .btn-danger{background:transparent;color:var(--red);border:1px solid rgba(224,80,80,.3)}.btn-danger:hover{background:rgba(224,80,80,.08)}
+  .btn-sm{padding:5px 10px;font-size:11px}.btn-xs{padding:3px 8px;font-size:10px}
+
+  .stage-nav{display:flex}
+  .btn-stage-back{padding:4px 9px;border-radius:4px 0 0 4px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-size:12px;transition:all .2s}
+  .btn-stage-fwd{padding:4px 9px;border-radius:0 4px 4px 0;border:1px solid var(--border);border-left:none;background:transparent;color:var(--steel);cursor:pointer;font-size:12px;transition:all .2s}
+  .btn-stage-back:hover:not(:disabled){border-color:var(--yellow);color:var(--yellow);background:rgba(232,192,48,.07)}
+  .btn-stage-fwd:hover:not(:disabled){border-color:var(--steel);color:var(--steel2);background:rgba(74,158,187,.07)}
+  .btn-stage-back:disabled,.btn-stage-fwd:disabled{opacity:.25;cursor:not-allowed}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(5,8,12,.85);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(3px)}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:28px;width:500px;max-width:95vw;box-shadow:0 24px 80px rgba(0,0,0,.6);max-height:90vh;overflow-y:auto}
+  .modal-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:1px;margin-bottom:20px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:14px}
+  .modal-title span{color:var(--accent)}
+  .form-row{margin-bottom:14px}
+  .form-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:block}
+  .form-input{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;outline:none;transition:border .2s}
+  .form-input:focus{border-color:var(--accent)}
+  .form-select{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;outline:none;appearance:none;cursor:pointer}
+  .form-select:focus{border-color:var(--accent)}
+  .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+  /* ── MH ROWS ── */
+  .mh-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .mh-row:last-child{border:none}
+  .mh-name{font-size:13px;color:var(--text);width:130px;flex-shrink:0}
+  .mh-dept{font-size:11px;color:var(--text3);width:90px;flex-shrink:0}
+  .mh-bar-wrap{flex:1;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden}
+  .mh-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--steel),var(--steel2))}
+  .mh-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);width:55px;text-align:right;flex-shrink:0}
+
+  /* ── SETOR BALANCING ── */
+  .bal-setor{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:16px 18px;margin-bottom:12px;transition:border .2s}
+  .bal-setor:hover{border-color:var(--border2)}
+  .bal-setor-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  .bal-setor-name{font-size:15px;font-weight:600;color:var(--text)}
+  .bal-setor-meta{font-size:11px;color:var(--text3);margin-top:3px}
+  .bal-bar-wrap{flex:1;height:9px;background:var(--bg4);border-radius:5px;overflow:hidden}
+  .bal-bar{height:100%;border-radius:5px;transition:width .7s ease}
+  .bal-metric-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .bal-metric-label{font-size:11px;color:var(--text3);width:125px;flex-shrink:0}
+  .bal-metric-val{font-family:'JetBrains Mono',monospace;font-size:11px;width:65px;text-align:right;flex-shrink:0}
+
+  /* ── TRACEABILITY ── */
+  .trace-timeline{position:relative;padding-left:28px}
+  .trace-timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--border))}
+  .trace-step{position:relative;margin-bottom:13px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:11px 16px}
+  .trace-step::before{content:'';position:absolute;left:-24px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--border2)}
+  .trace-step.done::before{background:var(--green);border-color:var(--green)}
+  .trace-step.active::before{background:var(--accent);border-color:var(--accent);animation:pulse 1.5s infinite}
+  .trace-step.pending::before{background:var(--bg4)}
+  .trace-step-head{display:flex;align-items:center;justify-content:space-between}
+  .trace-step-name{font-size:13px;font-weight:600;color:var(--text)}
+  .trace-step-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)}
+  .trace-step-detail{font-size:11px;color:var(--text3);margin-top:4px}
+  .trace-step-op{font-size:11px;color:var(--steel2);margin-top:3px}
+
+  /* ── MISC ── */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .search-box{padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:13px;outline:none;width:220px;font-family:'Barlow',sans-serif}
+  .search-box:focus{border-color:var(--steel)}
+  .collab-item{display:flex;align-items:center;gap:14px;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;margin-bottom:8px;transition:border .2s}
+  .collab-item:hover{border-color:var(--border2)}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--steel),var(--accent));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;color:#000;flex-shrink:0}
+  .collab-info{flex:1}
+  .collab-name{font-size:13px;font-weight:600;color:var(--text)}
+  .collab-role{font-size:11px;color:var(--text3);margin-top:2px}
+  .collab-dept{font-size:11px;color:var(--steel);margin-top:1px}
+  ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+  .tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:.5px;background:rgba(74,158,187,.12);color:var(--steel)}
+  .tag.orange{background:rgba(232,160,32,.12);color:var(--accent)}
+  .divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+  .empty-state{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+  .empty-icon{font-size:32px;margin-bottom:8px}
+
+  @media(max-width:960px){
+    :root{--sb:70px}
+    .brand-sub,.brand-pill,.brand-hint,.brand-divider,.nav-label,.nav-item span{display:none}
+    .brand-name{font-size:18px;letter-spacing:2px}
+    .sidebar-brand{padding:16px 10px;text-align:center}
+    .nav-item{padding:12px;justify-content:center}
+    .grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr 1fr}
+    .oee-wrap,.section-row{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-brand" onclick="goTo('dashboard')" title="Voltar ao Dashboard">
+    <div class="brand-name">SEVEN STEEL</div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">Siderurgia &amp; Metalurgia</div>
+    <div class="brand-pill">MES SYSTEM · v2.5</div>
+    <div class="brand-hint">▲ clique para voltar ao início</div>
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="goTo('dashboard')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span><span>Início</span>
+      </div>
+      <div class="nav-item" onclick="goTo('producao')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M6 20V10l6-7 6 7v10"/><path d="M10 20v-5h4v5"/></svg>
+        </span><span>Produção</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Projetos</div>
+      <div class="nav-item" onclick="goTo('projetos')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span><span>Projetos</span>
+      </div>
+      <div class="nav-item" onclick="goTo('rastreabilidade')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span><span>Rastreabilidade</span>
+      </div>
+      <div class="nav-item" onclick="goTo('pipeline')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span><span>Fluxo Produtivo</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Gestão</div>
+      <div class="nav-item" onclick="goTo('setores')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg>
+        </span><span>Setores</span>
+      </div>
+      <div class="nav-item" onclick="goTo('colaboradores')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span><span>Colaboradores</span>
+      </div>
+      <div class="nav-item" onclick="goTo('responsaveis')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        </span><span>Responsáveis</span>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer"><div class="sys-status"><span class="status-dot"></span>Sistema Online</div></div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="btn-home" onclick="goTo('dashboard')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Início
+      </button>
+      <div id="pageTitle" class="page-title">Dashboard <span>/ Visão Geral</span></div>
+    </div>
+    <div class="topbar-right">
+      <span class="save-indicator" id="saveInd">✓ Salvo localmente</span>
+      <div class="badge live">● AO VIVO</div>
+      <div class="badge" id="clockBadge">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD / INÍCIO -->
+  <div id="screen-dashboard" class="screen active">
+
+    <!-- Hero KPIs -->
+    <div class="grid-3" style="margin-bottom:24px">
+      <div class="kpi green">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="width:40px;height:40px;border-radius:8px;background:rgba(61,186,110,.12);border:1px solid rgba(61,186,110,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          </div>
+          <div class="kpi-label" style="margin-bottom:0">Projetos Ativos</div>
+        </div>
+        <div class="kpi-value" id="dash-proj-count">0</div>
+        <div class="kpi-trend neutral">em execução</div>
+      </div>
+      <div class="kpi steel">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="width:40px;height:40px;border-radius:8px;background:rgba(74,158,187,.12);border:1px solid rgba(74,158,187,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="kpi-label" style="margin-bottom:0">Colaboradores</div>
+        </div>
+        <div class="kpi-value" id="dash-colab-count">0</div>
+        <div class="kpi-trend neutral">cadastrados</div>
+      </div>
+      <div class="kpi red">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="width:40px;height:40px;border-radius:8px;background:rgba(224,80,80,.12);border:1px solid rgba(224,80,80,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="kpi-label" style="margin-bottom:0">Paradas não plan.</div>
+        </div>
+        <div class="kpi-value" id="dash-paradas-val">0<span class="kpi-unit">h</span></div>
+        <div class="kpi-trend" id="dash-paradas-trend" style="color:var(--text3)">semana atual</div>
+      </div>
+    </div>
+
+    <!-- Menu de acesso rápido — cards grandes com ícones -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
+
+      <div class="dash-nav-card" onclick="goTo('producao')">
+        <div class="dash-nav-icon" style="background:linear-gradient(135deg,rgba(74,158,187,.18),rgba(74,158,187,.06));border-color:rgba(74,158,187,.3)">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--steel)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M6 20V10l6-7 6 7v10"/><path d="M10 20v-5h4v5"/></svg>
+        </div>
+        <div class="dash-nav-title">Acompanhamento<br>de Produção</div>
+        <div class="dash-nav-sub">Setores · Etapas · Projetos em desenvolvimento</div>
+        <div class="dash-nav-arrow">→</div>
+      </div>
+
+      <div class="dash-nav-card" onclick="goTo('projetos')">
+        <div class="dash-nav-icon" style="background:linear-gradient(135deg,rgba(232,160,32,.18),rgba(232,160,32,.06));border-color:rgba(232,160,32,.3)">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="dash-nav-title">Gestão de<br>Projetos</div>
+        <div class="dash-nav-sub">Criar · Avançar etapas · Rastrear</div>
+        <div class="dash-nav-arrow">→</div>
+      </div>
+
+
+
+      <div class="dash-nav-card" onclick="goTo('colaboradores')">
+        <div class="dash-nav-icon" style="background:linear-gradient(135deg,rgba(61,186,110,.14),rgba(61,186,110,.04));border-color:rgba(61,186,110,.25)">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg>
+        </div>
+        <div class="dash-nav-title">Equipe &amp;<br>Setores</div>
+        <div class="dash-nav-sub">Colaboradores · Responsáveis · Setores</div>
+        <div class="dash-nav-arrow">→</div>
+      </div>
+
+    </div>
+
+    <!-- Projetos recentes -->
+    <div class="card">
+      <div class="card-title-row">
+        <span class="card-title">Últimos Projetos</span>
+        <button class="btn btn-outline btn-sm" onclick="goTo('projetos')">Ver todos →</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Código</th><th>Nome</th><th>Etapa Atual</th><th>Status</th><th>Prazo</th></tr></thead>
+        <tbody id="dash-proj-table"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- PRODUÇÃO — acompanhamento de setores, etapas e projetos -->
+  <div id="screen-producao" class="screen">
+
+    <!-- Fluxo pipeline -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title-row">
+        <span class="card-title">Fluxo de Chapas em Processo</span>
+        <button class="btn btn-outline btn-sm" onclick="goTo('pipeline')">Fluxo completo →</button>
+      </div>
+      <div class="pipeline" id="prod-pipeline"></div>
+    </div>
+
+    <div class="section-row" style="margin-bottom:20px">
+
+      <!-- Setores — status atual -->
+      <div class="card" style="flex:1;min-width:0">
+        <div class="card-title-row">
+          <span class="card-title">Setores — Status Atual</span>
+          <button class="btn btn-outline btn-sm" onclick="goTo('setores')">Gerenciar →</button>
+        </div>
+        <div id="prod-setores-list"></div>
+      </div>
+
+      <!-- Projetos em desenvolvimento -->
+      <div class="card" style="flex:1.4;min-width:0">
+        <div class="card-title-row">
+          <span class="card-title">Projetos em Desenvolvimento</span>
+          <button class="btn btn-outline btn-sm" onclick="goTo('projetos')">Todos →</button>
+        </div>
+        <div id="prod-proj-list"></div>
+      </div>
+
+    </div>
+
+    <!-- Etapas — distribuição de projetos por etapa -->
+    <div class="card">
+      <div class="card-title">Distribuição por Etapa do Processo</div>
+      <div id="prod-etapas-bars"></div>
+    </div>
+
+  </div>
+
+  <!-- PROJETOS -->
+  <div id="screen-projetos" class="screen">
+    <div class="toolbar">
+      <input class="search-box" id="proj-search" type="text" placeholder="🔍  Buscar projeto..." oninput="renderProjetos()">
+      <button class="btn btn-accent" onclick="openModal('modal-proj')">＋ Novo Projeto</button>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Código</th><th>Nome</th><th>Material</th><th>Chapas</th><th>Etapa Atual</th><th>Responsável</th><th>Status</th><th>Prazo</th><th>Ações</th></tr></thead>
+      <tbody id="proj-table"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- RASTREABILIDADE -->
+  <div id="screen-rastreabilidade" class="screen">
+    <div class="toolbar">
+      <input class="search-box" id="trace-search" type="text" placeholder="🔍  Código ou nome do projeto..." oninput="renderTrace()">
+    </div>
+    <div id="trace-content"><div class="empty-state"><div class="empty-icon">◌</div>Digite o código de um projeto para ver a rastreabilidade completa</div></div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div id="screen-pipeline" class="screen">
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi green"><div class="kpi-label">Em Conferência</div><div class="kpi-value" id="pipe-conf">0</div><div class="kpi-trend neutral">projetos</div></div>
+      <div class="kpi"><div class="kpi-label">No Laser</div><div class="kpi-value" id="pipe-laser">0</div><div class="kpi-trend neutral">projetos</div></div>
+      <div class="kpi steel"><div class="kpi-label">Na Dobradeira</div><div class="kpi-value" id="pipe-dobra">0</div><div class="kpi-trend neutral">projetos</div></div>
+      <div class="kpi red"><div class="kpi-label">Solda / Embalagem</div><div class="kpi-value" id="pipe-final">0</div><div class="kpi-trend neutral">projetos</div></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Fluxo de Transformação de Chapas</div>
+      <div class="pipeline" id="full-pipeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Projetos por Etapa</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Código</th><th>Projeto</th><th>Etapa</th><th>Prazo</th><th>Operador</th><th>Status</th></tr></thead>
+        <tbody id="pipe-detail-table"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- SETORES -->
+  <div id="screen-setores" class="screen">
+    <div class="toolbar">
+      <button class="btn btn-accent" onclick="openModal('modal-setor')">＋ Novo Setor</button>
+      <span style="font-size:12px;color:var(--text3)">Configure capacidade e monitore o balanceamento de cada setor produtivo</span>
+    </div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi green"><div class="kpi-label">Setores Balanceados</div><div class="kpi-value" id="bal-ok">0</div><div class="kpi-trend neutral">dentro da meta</div></div>
+      <div class="kpi red"><div class="kpi-label">Sobrecarga</div><div class="kpi-value" id="bal-over">0</div><div class="kpi-trend down">acima da meta</div></div>
+      <div class="kpi steel"><div class="kpi-label">Ociosos</div><div class="kpi-value" id="bal-under">0</div><div class="kpi-trend neutral">abaixo da meta</div></div>
+      <div class="kpi"><div class="kpi-label">Total de Setores</div><div class="kpi-value" id="bal-total">0</div><div class="kpi-trend neutral">cadastrados</div></div>
+    </div>
+    <div id="setores-list"></div>
+  </div>
+
+  <!-- COLABORADORES -->
+  <div id="screen-colaboradores" class="screen">
+    <div class="toolbar">
+      <input class="search-box" id="colab-search" type="text" placeholder="🔍  Buscar colaborador..." oninput="renderColabs()">
+      <button class="btn btn-accent" onclick="openModal('modal-colab')">＋ Novo Colaborador</button>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modal-lancar-horas')" style="border-color:var(--steel);color:var(--steel)">⏱ Lançar Horas</button>
+    </div>
+    <div id="colab-hh-resumo" style="margin-bottom:16px"></div>
+    <div id="colab-grid"></div>
+  </div>
+
+  <!-- RESPONSÁVEIS -->
+  <div id="screen-responsaveis" class="screen">
+    <div class="toolbar">
+      <button class="btn btn-accent" onclick="openModal('modal-resp')">＋ Novo Responsável</button>
+      <span style="font-size:12px;color:var(--text3)">Adicione qualquer pessoa — engenheiro, gerente, encarregado. Aparecem no campo de atribuição dos projetos.</span>
+      <button class="btn btn-outline btn-sm" style="margin-left:auto;color:var(--red);border-color:rgba(224,80,80,.3)" onclick="resetResponsaveis()">🗑 Limpar todos</button>
+    </div>
+    <div id="resp-grid"></div>
+  </div>
+
+
+</main>
+</div>
+
+<!-- MODAL SETOR -->
+<div class="modal-overlay" id="modal-setor">
+  <div class="modal">
+    <div class="modal-title">▦ <span>Cadastrar Setor</span></div>
+    <div class="form-row"><label class="form-label">Nome do Setor</label><input class="form-input" id="st-nome" placeholder="ex: Corte Laser"></div>
+    <div class="form-row-2">
+      <div><label class="form-label">Colaboradores Atuais</label><input class="form-input" id="st-atual" type="number" placeholder="0" min="0"></div>
+      <div><label class="form-label">Capacidade Ideal (meta)</label><input class="form-input" id="st-meta" type="number" placeholder="0" min="1"></div>
+    </div>
+    <div class="form-row-2">
+      <div><label class="form-label">H×H Realizadas</label><input class="form-input" id="st-hh" type="number" placeholder="0" min="0"></div>
+      <div><label class="form-label">H×H Meta (semana)</label><input class="form-input" id="st-hhmax" type="number" placeholder="0" min="1"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-setor')">Cancelar</button>
+      <button class="btn btn-accent" onclick="addSetor()">Salvar Setor</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR SETOR -->
+<div class="modal-overlay" id="modal-setor-edit">
+  <div class="modal">
+    <div class="modal-title">▦ <span>Editar Setor</span></div>
+    <input type="hidden" id="st-edit-id">
+    <div class="form-row"><label class="form-label">Nome do Setor</label><input class="form-input" id="st-edit-nome"></div>
+    <div class="form-row-2">
+      <div><label class="form-label">Colaboradores Atuais</label><input class="form-input" id="st-edit-atual" type="number" min="0"></div>
+      <div><label class="form-label">Capacidade Ideal</label><input class="form-input" id="st-edit-meta" type="number" min="1"></div>
+    </div>
+    <div class="form-row-2">
+      <div><label class="form-label">H×H Realizadas</label><input class="form-input" id="st-edit-hh" type="number" min="0"></div>
+      <div><label class="form-label">H×H Meta</label><input class="form-input" id="st-edit-hhmax" type="number" min="1"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-setor-edit')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveSetorEdit()">Atualizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROJETO -->
+<div class="modal-overlay" id="modal-proj">
+  <div class="modal">
+    <div class="modal-title">◧ <span>Novo Projeto</span> — Seven Steel</div>
+    <div class="form-row"><label class="form-label">Código</label><input class="form-input" id="pj-cod" placeholder="ex: SS-2024-007"></div>
+    <div class="form-row"><label class="form-label">Nome do Projeto</label><input class="form-input" id="pj-nome" placeholder="Descrição da peça ou conjunto"></div>
+    <div class="form-row-2">
+      <div><label class="form-label">Material / Chapa</label><input class="form-input" id="pj-mat" placeholder="ex: ASTM A36 3mm"></div>
+      <div><label class="form-label">Qtd. Chapas</label><input class="form-input" id="pj-qtd" type="number" placeholder="0" min="1"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Responsável</label><select class="form-select" id="pj-resp"></select></div>
+    <div class="form-row"><label class="form-label">Prazo de Entrega</label><input class="form-input" id="pj-prazo" type="date"></div>
+    <div class="form-row">
+      <label class="form-label">Etapas do Processo — selecione as que este projeto percorre</label>
+      <div id="pj-etapas-sel" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:10px 14px;max-height:200px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-proj')">Cancelar</button>
+      <button class="btn btn-accent" onclick="addProjeto()">Criar Projeto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COLABORADOR -->
+<div class="modal-overlay" id="modal-colab">
+  <div class="modal">
+    <div class="modal-title">◐ <span>Novo Colaborador</span></div>
+    <div class="form-row"><label class="form-label">Nome Completo</label><input class="form-input" id="cl-nome" placeholder="Nome do colaborador"></div>
+    <div class="form-row-2">
+      <div><label class="form-label">Cargo / Função</label><input class="form-input" id="cl-cargo" placeholder="ex: Operador Laser"></div>
+      <div><label class="form-label">Matrícula</label><input class="form-input" id="cl-mat" placeholder="ex: SS-0042"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Setor</label><select class="form-select" id="cl-setor"></select></div>
+    <div class="form-row"><label class="form-label">Turno</label><select class="form-select" id="cl-turno">
+      <option>1º Turno (06h–14h)</option><option>2º Turno (14h–22h)</option>
+      <option>3º Turno (22h–06h)</option><option>Administrativo</option>
+    </select></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-colab')">Cancelar</button>
+      <button class="btn btn-accent" onclick="addColab()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESPONSÁVEL -->
+<div class="modal-overlay" id="modal-resp">
+  <div class="modal">
+    <div class="modal-title">⊕ <span>Novo Responsável</span></div>
+    <div class="form-row"><label class="form-label">Nome Completo</label><input class="form-input" id="rp-nome" placeholder="Nome do responsável"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-resp')">Cancelar</button>
+      <button class="btn btn-accent" onclick="addResp()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR ETAPAS DO PROJETO -->
+<div class="modal-overlay" id="modal-edit-etapas">
+  <div class="modal">
+    <div class="modal-title">⚙ <span>Editar Etapas</span></div>
+    <input type="hidden" id="ep-proj-id">
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px" id="ep-proj-titulo"></div>
+    <div class="form-row">
+      <label class="form-label">Etapas do Processo — marque as que este projeto percorre</label>
+      <div id="ep-etapas-sel" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:10px 14px;max-height:240px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-edit-etapas')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveEtapasEdit()">Salvar Etapas</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LANÇAR HORAS -->
+<div class="modal-overlay" id="modal-lancar-horas">
+  <div class="modal" style="width:540px">
+    <div class="modal-title">⏱ <span>Lançar Horas</span> — Apontamento Diário</div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label">Colaborador</label>
+        <select class="form-select" id="lh-colab" onchange="lhAtualizaSetor()"></select>
+      </div>
+      <div>
+        <label class="form-label">Data</label>
+        <input class="form-input" id="lh-data" type="date">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Projeto em Andamento</label>
+      <select class="form-select" id="lh-proj">
+        <option value="">— Selecione um projeto em andamento —</option>
+      </select>
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label">Horas Trabalhadas</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input class="form-input" id="lh-horas" type="number" min="0.5" max="12" step="0.5" value="8" style="flex:1">
+          <span style="font-size:12px;color:var(--text3);white-space:nowrap">/ 8h meta</span>
+        </div>
+        <div id="lh-horas-bar-wrap" style="height:4px;background:var(--bg4);border-radius:2px;margin-top:6px;overflow:hidden">
+          <div id="lh-horas-bar" style="height:100%;width:100%;background:var(--green);border-radius:2px;transition:width .3s"></div>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Setor / Etapa</label>
+        <input class="form-input" id="lh-setor" readonly style="background:var(--bg4);color:var(--text3)">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Justificativa / Atividade Realizada <span style="color:var(--red)">*</span></label>
+      <textarea class="form-input" id="lh-justificativa" rows="3" placeholder="Descreva o que foi feito nessas horas... (obrigatório)" style="resize:vertical;min-height:70px"></textarea>
+    </div>
+    <div id="lh-horas-restantes-msg" style="font-size:11px;color:var(--text3);margin-bottom:4px;padding:7px 10px;background:var(--bg3);border-radius:4px;border:1px solid var(--border)"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-lancar-horas')">Cancelar</button>
+      <button class="btn btn-accent" onclick="confirmarLancamento()">✓ Lançar Horas</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER APONTAMENTOS DO COLABORADOR -->
+<div class="modal-overlay" id="modal-ver-apontamentos">
+  <div class="modal" style="width:600px">
+    <div class="modal-title">📋 <span>Apontamentos</span> — <span id="apont-colab-nome" style="color:var(--steel)"></span></div>
+    <div id="apont-resumo" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px"></div>
+    <div id="apont-lista" style="max-height:380px;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-ver-apontamentos')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+//  CONSTANTES
+// ════════════════════════════════
+const STAGES=[
+  {id:'conf',    label:'Conferência\nDesenhos',   icon:'📋'},
+  {id:'prog',    label:'Programação\nCNC',         icon:'💻'},
+  {id:'mrp',     label:'Separação\nMRP',           icon:'📦'},
+  {id:'laser',   label:'Corte\nLaser',             icon:'⚡'},
+  {id:'palete',  label:'Separação\nPaletes',       icon:'🗄️'},
+  {id:'seq',     label:'Sequenc.\nDobras',         icon:'⬔'},
+  {id:'dobra',   label:'Dobradeira\nCNC',          icon:'🔩'},
+  {id:'usin',    label:'Usinagem',                 icon:'⚙️'},
+  {id:'soldaC',  label:'Solda\nCarbono',           icon:'🔥'},
+  {id:'soldaI',  label:'Solda\nInox',              icon:'✨'},
+  {id:'acabC',   label:'Acabamento\nCarbono',      icon:'🔨'},
+  {id:'acabI',   label:'Acabamento\nInox',         icon:'🪩'},
+  {id:'pintura', label:'Pintura',                  icon:'🎨'},
+  {id:'embal',   label:'Embalagem',                icon:'📫'},
+];
+const STAGE_NAMES=STAGES.map(s=>s.label.replace('\n',' '));
+const MACHINES=[
+  {name:'Laser Trumpf 3030',oee:82},{name:'Laser Bystronic 2',oee:71},
+  {name:'Dobradeira Amada 1',oee:85},{name:'Dobradeira Amada 2',oee:79},
+  {name:'Torno CNC Romi',oee:68},{name:'Fresadora CNC',oee:73},
+];
+const APONTAMENTOS=[
+  {colab:'Carlos Ferreira',proj:'SS-2024-001',setor:'Laser',entrada:'06:00',saida:'14:00',hh:8,ef:94},
+  {colab:'Roberto Souza',proj:'SS-2024-003',setor:'Solda',entrada:'14:00',saida:'22:00',hh:8,ef:88},
+  {colab:'Marcos Oliveira',proj:'SS-2024-002',setor:'Dobradeira',entrada:'06:00',saida:'14:00',hh:8,ef:91},
+  {colab:'Silvio Ramos',proj:'SS-2024-001',setor:'Usinagem',entrada:'14:00',saida:'22:00',hh:8,ef:80},
+  {colab:'Ana Paula Gomes',proj:'SS-2024-005',setor:'Programação',entrada:'06:00',saida:'15:00',hh:9,ef:95},
+];
+
+// ════════════════════════════════
+//  ARMAZENAMENTO — localStorage
+//  Os dados ficam SALVOS no navegador
+//  automaticamente a cada alteração.
+//  Para sincronizar entre computadores
+//  ou ter backup na nuvem, seria
+//  necessário integrar com Azure/API.
+// ════════════════════════════════
+function lsGet(k){try{const v=localStorage.getItem('ss_'+k);return v?JSON.parse(v):null}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem('ss_'+k,JSON.stringify(v))}catch{}}
+function flashSave(){const e=document.getElementById('saveInd');e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2000)}
+function persist(){
+  lsSet('colabs',colaboradores);lsSet('projs',projetos);lsSet('setores',setores);
+  lsSet('resps',responsaveis);lsSet('nrid',nextRespId);
+  lsSet('ncid',nextColabId);lsSet('npid',nextProjId);lsSet('nsid',nextSetorId);
+  lsSet('apont',apontamentos);lsSet('napid',nextApontId);
+  lsSet('paradas_data',paradasSemana);
+  flashSave();
+}
+
+// ── Chave de semana ISO: "YYYY-WNN"
+function semanaKey(d){
+  const dt=d?new Date(d):new Date();
+  const jan4=new Date(dt.getFullYear(),0,4);
+  const w=Math.ceil(((dt-jan4)/86400000+jan4.getDay()+1)/7);
+  return`${dt.getFullYear()}-W${String(w).padStart(2,'0')}`;
+}
+function semanaKeyAtual(){return semanaKey(new Date());}
+
+// ── Auto-reset paradas a cada semana nova
+function checkResetParadas(){
+  const sk=semanaKeyAtual();
+  const saved=lsGet('paradas_data')||{semana:'',horas:0,ocorrencias:0};
+  if(saved.semana!==sk){
+    saved.semana=sk;saved.horas=0;saved.ocorrencias=0;
+    lsSet('paradas_data',saved);
+  }
+  return saved;
+}
+
+
+// Limpa responsáveis antigos hardcoded se ainda estiverem salvos no localStorage
+(function migrateOldData(){
+  const OLD_HARDCODED=['Carlos Ferreira','Ana Paula Gomes','Roberto Souza','Marcos Oliveira',
+    'Fernanda Lima','Thiago Martins','Silvio Ramos','Patrícia Costa'];
+  const saved=lsGet('resps');
+  if(saved && saved.length>0 && saved.every(r=>OLD_HARDCODED.includes(r.nome))){
+    // todos os nomes são os hardcoded antigos — limpa para começar do zero
+    localStorage.removeItem('ss_resps');
+    localStorage.removeItem('ss_nrid');
+  }
+})();
+
+// colaboradores e projetos começam vazios — usuário cadastra do zero
+const D_COLABS=[];
+const D_PROJS=[];
+const D_SETORES=[
+  {id:1, nome:'Corte Laser',          atual:2,meta:3,hh:98, hhmax:120},
+  {id:2, nome:'Dobradeira',           atual:2,meta:2,hh:84, hhmax:100},
+  {id:3, nome:'Solda Carbono',        atual:2,meta:3,hh:76, hhmax:100},
+  {id:4, nome:'Solda Inox',           atual:1,meta:2,hh:48, hhmax:80},
+  {id:5, nome:'Acabamento Carbono',   atual:1,meta:2,hh:40, hhmax:60},
+  {id:6, nome:'Acabamento Inox',      atual:1,meta:2,hh:38, hhmax:60},
+  {id:7, nome:'Pintura',              atual:1,meta:2,hh:44, hhmax:80},
+  {id:8, nome:'Usinagem',             atual:1,meta:2,hh:60, hhmax:80},
+  {id:9, nome:'Programação CNC',      atual:1,meta:1,hh:38, hhmax:60},
+  {id:10,nome:'Almoxarifado / MRP',   atual:1,meta:1,hh:37, hhmax:60},
+  {id:11,nome:'Qualidade',            atual:1,meta:1,hh:36, hhmax:40},
+  {id:12,nome:'PCP',                  atual:1,meta:1,hh:35, hhmax:40},
+];
+
+let colaboradores=lsGet('colabs')||JSON.parse(JSON.stringify(D_COLABS));
+let projetos=lsGet('projs')||JSON.parse(JSON.stringify(D_PROJS));
+let setores=lsGet('setores')||JSON.parse(JSON.stringify(D_SETORES));
+let nextColabId=lsGet('ncid')||9;
+let nextProjId=lsGet('npid')||7;
+let nextSetorId=lsGet('nsid')||13;
+// responsáveis livres — começa vazio, usuário preenche manualmente
+let responsaveis=lsGet('resps')||[];
+let nextRespId=lsGet('nrid')||1;
+let apontamentos=lsGet('apont')||[];
+let nextApontId=lsGet('napid')||1;
+let paradasSemana=checkResetParadas();
+
+// ════════════════════════════════
+//  NAVEGAÇÃO
+// ════════════════════════════════
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  const titles={dashboard:['Início','/ Seven Steel MES'],producao:['Produção','/ Acompanhamento'],
+    projetos:['Projetos','/ Gestão'],rastreabilidade:['Rastreabilidade','/ Fluxo de Peças'],
+    pipeline:['Fluxo Produtivo','/ Etapas'],setores:['Setores','/ Gestão'],
+    colaboradores:['Colaboradores','/ Gestão'],responsaveis:['Responsáveis','/ Gestão']};
+  const t=titles[screen]||[screen,''];
+  document.getElementById('pageTitle').innerHTML=`${t[0]} <span>${t[1]}</span>`;
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')?.includes(`'${screen}'`))n.classList.add('active')});
+  render(screen);
+}
+
+// ════════════════════════════════
+//  RENDERS
+// ════════════════════════════════
+function render(s){
+  if(s==='dashboard')renderDashboard();
+  if(s==='producao')renderProducao();
+  if(s==='oee')renderOEE();
+  if(s==='mh')renderMH();
+  if(s==='projetos')renderProjetos();
+  if(s==='rastreabilidade')renderTrace();
+  if(s==='pipeline')renderPipeline();
+  if(s==='setores')renderSetores();
+  if(s==='colaboradores')renderColabs();
+  if(s==='responsaveis')renderResponsaveis();
+  if(s==='cep')renderCEP();
+}
+
+function getPipeCounts(){
+  const c={};STAGES.forEach(s=>c[s.id]=0);
+  projetos.forEach(p=>{const i=STAGE_NAMES.findIndex(n=>n===p.etapa);if(i>=0)c[STAGES[i].id]++});
+  return c;
+}
+
+function renderPipeHTML(id){
+  const c=getPipeCounts(),el=document.getElementById(id);if(!el)return;
+  el.innerHTML=STAGES.map((s,i)=>`<div class="pipe-stage">
+    <div class="pipe-icon">${s.icon}</div>
+    <div class="pipe-name">${s.label.replace('\n','<br>')}</div>
+    <div class="pipe-count">${c[s.id]}</div>
+    <div class="pipe-unit">projetos</div>
+    ${i<STAGES.length-1?'<div class="pipe-arrow">›</div>':''}
+  </div>`).join('');
+}
+
+function balInfo(s){
+  const p=s.meta>0?s.atual/s.meta:0;
+  if(p>1.1)return{color:'var(--red)',label:'Sobrecarga',cls:'stop'};
+  if(p>=0.8)return{color:'var(--green)',label:'Balanceado',cls:'ok'};
+  if(p>=0.5)return{color:'var(--yellow)',label:'Atenção',cls:'warn'};
+  return{color:'var(--text3)',label:'Ocioso',cls:'idle'};
+}
+
+function renderDashboard(){
+  document.getElementById('dash-proj-count').textContent=projetos.filter(p=>p.status==='progress'||p.status==='warn').length;
+  document.getElementById('dash-colab-count').textContent=colaboradores.length;
+  // Paradas não planejadas — dinâmico por semana
+  paradasSemana=checkResetParadas();
+  const pdEl=document.getElementById('dash-paradas-val');
+  const pdTr=document.getElementById('dash-paradas-trend');
+  if(pdEl){
+    const h=paradasSemana.horas||0;
+    pdEl.innerHTML=`${h}<span class="kpi-unit">h</span>`;
+    const oc=paradasSemana.ocorrencias||0;
+    pdTr.textContent=`${oc} ocorrência${oc!==1?'s':''} esta semana`;
+    pdTr.className='kpi-trend '+(h>0?'down':'neutral');
+  }
+  const tbody=document.getElementById('dash-proj-table');
+  if(!projetos.length){
+    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state" style="padding:20px"><div class="empty-icon" style="font-size:22px">📋</div>Nenhum projeto cadastrado ainda</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=projetos.slice(0,6).map(p=>`<tr>
+    <td><span class="tag orange">${p.cod}</span></td>
+    <td>${p.nome}</td>
+    <td><span class="tag">${p.etapa||'—'}</span></td>
+    <td>${statusBadge(p.status)}</td>
+    <td>${fmt(p.prazo)}</td>
+  </tr>`).join('');
+}
+
+function renderProducao(){
+  renderPipeHTML('prod-pipeline');
+
+  // Setores list
+  const sl=document.getElementById('prod-setores-list');
+  if(!setores.length){sl.innerHTML='<div class="empty-state" style="padding:20px">Nenhum setor cadastrado</div>';return;}
+  sl.innerHTML=setores.map(s=>{
+    const pct=Math.min(Math.round(s.atual/Math.max(s.meta,1)*100),130);
+    const{color,label,cls}=balInfo(s);
+    return`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.nome}</div>
+        <div style="height:4px;background:var(--bg4);border-radius:2px;margin-top:5px;overflow:hidden">
+          <div style="width:${Math.min(pct,100)}%;height:100%;background:${color};border-radius:2px"></div>
+        </div>
+      </div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${color};white-space:nowrap">${s.atual}/${s.meta}</span>
+      <span class="status ${cls}" style="font-size:9px">${label}</span>
+    </div>`;
+  }).join('');
+
+  // Projetos em desenvolvimento
+  const pl=document.getElementById('prod-proj-list');
+  const ativos=projetos.filter(p=>p.status==='progress'||p.status==='warn'||p.status==='idle');
+  if(!ativos.length){
+    pl.innerHTML='<div class="empty-state" style="padding:20px">Nenhum projeto em andamento</div>';
+  } else {
+    pl.innerHTML=ativos.map(p=>{
+      const etapas=p.etapas||STAGE_NAMES;
+      const idx=p.etapaIdx!=null?p.etapaIdx:0;
+      const pct=etapas.length>1?Math.round(idx/(etapas.length-1)*100):100;
+      const resp=(responsaveis.find(r=>r.id==p.respId)||{nome:'—'}).nome;
+      return`<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+          <span class="tag orange" style="font-size:9px">${p.cod}</span>
+          <span style="font-size:13px;color:var(--text);font-weight:500;flex:1">${p.nome}</span>
+          ${statusBadge(p.status)}
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">
+          Etapa: <span style="color:var(--text2)">${p.etapa||'—'}</span>
+          · Resp: <span style="color:var(--text2)">${resp}</span>
+          · Prazo: <span style="color:var(--text2)">${fmt(p.prazo)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:var(--accent);border-radius:3px"></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)">${pct}%</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Etapas bars
+  const counts=getPipeCounts();
+  const eb=document.getElementById('prod-etapas-bars');
+  const maxC=Math.max(...Object.values(counts),1);
+  eb.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px">'
+    +STAGES.map(s=>{
+      const c=counts[s.id]||0;
+      const pct=Math.round(c/maxC*100);
+      return`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px 14px">
+        <div style="font-size:20px;margin-bottom:6px">${s.icon}</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.3;margin-bottom:8px">${s.label.replace('\n','<br>')}</div>
+        <div style="height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-bottom:5px">
+          <div style="width:${pct}%;height:100%;background:${c>0?'var(--accent)':'var(--bg4)'};border-radius:3px;transition:width .6s"></div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:${c>0?'var(--accent)':'var(--text3)'}">${c}</div>
+        <div style="font-size:9px;color:var(--text3)">projeto${c!==1?'s':''}</div>
+      </div>`;
+    }).join('')+'</div>';
+}
+
+function renderOEE(){
+  document.getElementById('oee-machine-list').innerHTML=MACHINES.map(m=>{
+    const c=m.oee>=80?'var(--green)':m.oee>=70?'var(--yellow)':'var(--red)';
+    return`<div class="mh-row"><div class="mh-name">${m.name}</div><div class="mh-bar-wrap"><div class="mh-bar" style="width:${m.oee}%;background:${c}"></div></div><div class="mh-val">${m.oee}%</div></div>`;
+  }).join('');
+}
+
+function renderMH(){
+  document.getElementById('mh-colab-count').textContent=colaboradores.length;
+  const maxH=Math.max(...colaboradores.map(c=>c.horas),1);
+  document.getElementById('mh-colabs-list').innerHTML=colaboradores.map(c=>{
+    const ef=Math.min(99,Math.round(70+c.horas/maxH*29));
+    return`<div class="mh-row">
+      <div class="avatar" style="width:30px;height:30px;font-size:11px">${ini(c.nome)}</div>
+      <div class="mh-name">${c.nome}</div><div class="mh-dept">${c.setor.split('/')[0].trim()}</div>
+      <div class="mh-bar-wrap"><div class="mh-bar" style="width:${Math.round(c.horas/maxH*100)}%"></div></div>
+      <div class="mh-val">${c.horas}h</div>
+      <div style="font-size:11px;color:${ef>=88?'var(--green)':ef>=78?'var(--yellow)':'var(--red)'};width:35px;text-align:right">${ef}%</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mh-setor-list').innerHTML=setores.map(s=>`<div class="mh-row">
+    <div class="mh-name" style="width:110px;font-size:12px">${s.nome}</div>
+    <div class="mh-bar-wrap"><div class="mh-bar" style="width:${Math.round(s.hh/Math.max(s.hhmax,1)*100)}%"></div></div>
+    <div class="mh-val">${s.hh}h</div>
+  </div>`).join('');
+  document.getElementById('mh-apontamentos-table').innerHTML=APONTAMENTOS.map(a=>`<tr>
+    <td>${a.colab}</td><td>${a.proj}</td><td>${a.setor}</td>
+    <td>${a.entrada}</td><td>${a.saida}</td><td><b>${a.hh}h</b></td>
+    <td><span style="color:${a.ef>=90?'var(--green)':a.ef>=80?'var(--yellow)':'var(--red)'}">${a.ef}%</span></td>
+  </tr>`).join('');
+}
+
+function renderProjetos(){
+  const q=(document.getElementById('proj-search')?.value||'').toLowerCase();
+  const f=projetos.filter(p=>p.cod.toLowerCase().includes(q)||p.nome.toLowerCase().includes(q)||(p.etapa||'').toLowerCase().includes(q));
+  const tb=document.getElementById('proj-table');
+  if(!f.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">◧</div>Nenhum projeto encontrado</div></td></tr>`;return}
+  tb.innerHTML=f.map(p=>{
+    const etapas=p.etapas||STAGE_NAMES;
+    const idx=p.etapaIdx!=null?p.etapaIdx:etapas.indexOf(p.etapa);
+    const isFirst=idx<=0, isLast=idx>=etapas.length-1;
+    const progPct=etapas.length>1?Math.round(idx/(etapas.length-1)*100):100;
+    const respNome=(responsaveis.find(r=>r.id==p.respId)||colaboradores.find(c=>c.id==p.resp)||{nome:'—'}).nome;
+    const isParado=p.status==='stop';
+    const rowStyle=isParado?'background:rgba(224,80,80,.04);border-left:2px solid var(--red)':'';
+    const alertBtn=isParado
+      ?`<button style="padding:3px 8px;border-radius:4px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;font-size:11px;font-weight:700;animation:alertPulse 1.8s infinite" onclick="retornarProjeto(${p.id})" title="Resolver parada e retomar projeto">✓ Retomar</button>`
+      :`<button style="padding:3px 8px;border-radius:4px;border:1px solid rgba(224,80,80,.4);background:rgba(224,80,80,.1);color:var(--red);cursor:pointer;font-size:13px;transition:all .2s" onclick="setProjetoParado(${p.id})" title="Registrar parada não planejada">🚨</button>`;
+    return`<tr style="${rowStyle}">
+      <td><span class="tag orange">${p.cod}</span></td><td>${p.nome}</td>
+      <td>${p.mat||'—'}</td><td>${p.qtd||'—'}</td>
+      <td>
+        <span class="tag">${p.etapa||'—'}</span>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden">
+            <div style="width:${progPct}%;height:100%;background:${isParado?'var(--red)':'var(--accent)'};border-radius:2px"></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3)">${idx+1}/${etapas.length}</span>
+        </div>
+      </td>
+      <td>${respNome}</td>
+      <td>${statusBadge(p.status)}</td><td>${fmt(p.prazo)}</td>
+      <td><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        ${alertBtn}
+        <div class="stage-nav">
+          <button class="btn-stage-back" onclick="backStage(${p.id})" ${isFirst||isParado?'disabled':''}>◀</button>
+          <button class="btn-stage-fwd"  onclick="advStage(${p.id})"  ${isLast||isParado?'disabled':''}>▶</button>
+        </div>
+        <button class="btn btn-outline btn-xs" onclick="editProjEtapas(${p.id})" title="Editar etapas">⚙</button>
+        <button class="btn btn-danger btn-sm" onclick="removeProj(${p.id})">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTrace(){
+  const q=(document.getElementById('trace-search')?.value||'').trim().toLowerCase();
+  const cont=document.getElementById('trace-content');
+  if(!q){cont.innerHTML=`<div class="empty-state"><div class="empty-icon">◌</div>Digite o código do projeto para rastreabilidade</div>`;return}
+  const p=projetos.find(pj=>pj.cod.toLowerCase().includes(q)||pj.nome.toLowerCase().includes(q));
+  if(!p){cont.innerHTML=`<div class="empty-state"><div class="empty-icon">◌</div>Projeto não encontrado</div>`;return}
+  const etapas=p.etapas||STAGE_NAMES;
+  const ci=p.etapaIdx!=null?p.etapaIdx:etapas.indexOf(p.etapa);
+  const resp=(responsaveis.find(r=>r.id==p.respId)||colaboradores.find(c=>c.id==p.resp)||{nome:'—'}).nome;
+  const steps=etapas.map((ename,i)=>{
+    const stg=STAGES.find(s=>s.label.replace('\n',' ')===ename)||{icon:'◈'};
+    const cls=i<ci?'done':i===ci?'active':'pending';
+    const time=i<ci?'Concluído':i===ci?'Em andamento':'Aguardando';
+    return`<div class="trace-step ${cls}">
+      <div class="trace-step-head"><div class="trace-step-name">${stg.icon} ${ename}</div>
+      <div class="trace-step-time">${time}</div></div>
+      <div class="trace-step-detail">${p.mat||''} · ${p.qtd||''} chapas</div>
+      ${i<=ci?`<div class="trace-step-op">Responsável: ${resp}</div>`:''}
+    </div>`;
+  }).join('');
+  cont.innerHTML=`<div class="section-row">
+    <div class="card" style="min-width:265px;max-width:295px">
+      <div class="card-title">Dados do Projeto</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--accent);margin-bottom:6px">${p.cod}</div>
+      <div style="font-size:14px;color:var(--text);margin-bottom:12px">${p.nome}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+      <div style="font-size:12px;color:var(--text3);line-height:2.2">
+        Material: <span style="color:var(--text)">${p.mat||'—'}</span><br>
+        Qtd. Chapas: <span style="color:var(--text)">${p.qtd||'—'}</span><br>
+        Responsável: <span style="color:var(--text)">${resp}</span><br>
+        Prazo: <span style="color:var(--text)">${fmt(p.prazo)}</span><br>
+        Etapas: <span style="color:var(--text)">${etapas.length} etapas</span><br>
+        Progresso: <span style="color:var(--accent)">${ci+1}/${etapas.length}</span><br>
+        Status: ${statusBadge(p.status)}
+      </div>
+    </div>
+    <div class="card" style="flex:1"><div class="card-title">Linha do Tempo de Produção</div><div class="trace-timeline">${steps}</div></div>
+  </div>`;
+}
+
+function renderPipeline(){
+  renderPipeHTML('full-pipeline');
+  const c=getPipeCounts();
+  document.getElementById('pipe-conf').textContent=c['conf']||0;
+  document.getElementById('pipe-laser').textContent=c['laser']||0;
+  document.getElementById('pipe-dobra').textContent=c['dobra']||0;
+  document.getElementById('pipe-final').textContent=(c['solda']||0)+(c['embal']||0);
+  document.getElementById('pipe-detail-table').innerHTML=projetos.map(p=>`<tr>
+    <td><span class="tag orange">${p.cod}</span></td><td>${p.nome}</td>
+    <td><span class="tag">${p.etapa}</span></td><td>${fmt(p.prazo)}</td>
+    <td>${(colaboradores.find(c=>c.id==p.resp)||{nome:'—'}).nome}</td>
+    <td>${statusBadge(p.status)}</td>
+  </tr>`).join('');
+}
+
+function renderSetores(){
+  let ok=0,over=0,under=0;
+  setores.forEach(s=>{const p=s.meta>0?s.atual/s.meta:0;if(p>1.1)over++;else if(p>=0.8)ok++;else under++;});
+  document.getElementById('bal-ok').textContent=ok;
+  document.getElementById('bal-over').textContent=over;
+  document.getElementById('bal-under').textContent=under;
+  document.getElementById('bal-total').textContent=setores.length;
+  document.getElementById('setores-list').innerHTML=setores.map(s=>{
+    const pct=s.meta>0?Math.min(Math.round(s.atual/s.meta*100),130):0;
+    const hhpct=s.hhmax>0?Math.min(Math.round(s.hh/s.hhmax*100),100):0;
+    const{color,label,cls}=balInfo(s);
+    const alocados=colaboradores.filter(c=>c.setor===s.nome);
+    return`<div class="bal-setor">
+      <div class="bal-setor-head">
+        <div>
+          <div class="bal-setor-name">${s.nome}</div>
+          <div class="bal-setor-meta">Meta: ${s.meta} colaboradores · H×H meta: ${s.hhmax}h/semana</div>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center">
+          <span class="status ${cls}">${label}</span>
+          <button class="btn btn-outline btn-xs" onclick="openSetorEdit(${s.id})">✏ Editar</button>
+          <button class="btn btn-danger btn-xs" onclick="removeSetor(${s.id})">✕</button>
+        </div>
+      </div>
+      <div class="bal-metric-row">
+        <span class="bal-metric-label">Colaboradores</span>
+        <div class="bal-bar-wrap"><div class="bal-bar" style="width:${Math.min(pct,100)}%;background:${color}"></div></div>
+        <span class="bal-metric-val" style="color:${color}">${s.atual} / ${s.meta}</span>
+      </div>
+      <div class="bal-metric-row">
+        <span class="bal-metric-label">H×H Realizadas</span>
+        <div class="bal-bar-wrap"><div class="bal-bar" style="width:${hhpct}%;background:var(--steel)"></div></div>
+        <span class="bal-metric-val" style="color:var(--steel2)">${s.hh}h / ${s.hhmax}h</span>
+      </div>
+      ${alocados.length?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">
+        Alocados: ${alocados.map(c=>`<span style="color:var(--text2);margin-right:10px">◉ ${c.nome.split(' ')[0]} ${c.nome.split(' ')[1]||''}</span>`).join('')}
+      </div>`:`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">Nenhum colaborador alocado neste setor</div>`}
+    </div>`;
+  }).join('');
+}
+
+function renderColabs(){
+  const q=(document.getElementById('colab-search')?.value||'').toLowerCase();
+  const f=colaboradores.filter(c=>c.nome.toLowerCase().includes(q)||c.setor.toLowerCase().includes(q)||c.cargo.toLowerCase().includes(q));
+  const g=document.getElementById('colab-grid');
+  // Resumo semanal da equipe
+  const sk=semanaKeyAtual();
+  const apSemana=apontamentos.filter(a=>a.semana===sk);
+  const totalHSemana=apSemana.reduce((s,a)=>s+(a.horas||0),0);
+  const metaTotalSemana=colaboradores.length*8*5;
+  const resumoEl=document.getElementById('colab-hh-resumo');
+  if(resumoEl&&colaboradores.length){
+    const pct=metaTotalSemana>0?Math.min(Math.round(totalHSemana/metaTotalSemana*100),100):0;
+    const col=pct>=90?'var(--green)':pct>=60?'var(--accent)':'var(--red)';
+    resumoEl.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:14px 18px;display:flex;align-items:center;gap:20px">
+      <div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Horas Lançadas — Semana Atual</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:${col}">${totalHSemana}<span style="font-size:14px;color:var(--text2);margin-left:4px">/ ${metaTotalSemana}h meta</span></div>
+      </div>
+      <div style="flex:1">
+        <div style="height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${col};border-radius:3px;transition:width .6s"></div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px">${pct}% da meta semanal · ${apSemana.length} lançamento(s)</div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="openModal('modal-lancar-horas')">⏱ Lançar Horas</button>
+    </div>`;
+  } else if(resumoEl){resumoEl.innerHTML='';}
+  if(!f.length){
+    const msg=colaboradores.length===0
+      ?'Nenhum colaborador cadastrado. Clique em "＋ Novo Colaborador" para começar.'
+      :'Nenhum colaborador encontrado para essa busca.';
+    g.innerHTML='<div class="empty-state"><div class="empty-icon">◐</div>'+msg+'</div>';
+    return;
+  }
+  g.innerHTML=f.map(c=>{
+    // horas lançadas hoje
+    const hoje=new Date().toISOString().split('T')[0];
+    const hHoje=apontamentos.filter(a=>a.colabId===c.id&&a.data===hoje).reduce((s,a)=>s+(a.horas||0),0);
+    const hSemana=apontamentos.filter(a=>a.colabId===c.id&&a.semana===sk).reduce((s,a)=>s+(a.horas||0),0);
+    const metaDia=8, metaSemana=40;
+    const pctHoje=Math.min(Math.round(hHoje/metaDia*100),100);
+    const colHoje=hHoje>=metaDia?'var(--green)':hHoje>0?'var(--accent)':'var(--text3)';
+    return`<div class="collab-item">
+      <div class="avatar">${ini(c.nome)}</div>
+      <div class="collab-info" style="flex:1">
+        <div class="collab-name">${c.nome}</div>
+        <div class="collab-role">${c.cargo} · ${c.mat}</div>
+        <div class="collab-dept">${c.setor} — ${c.turno}</div>
+        <div style="margin-top:7px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            <span style="font-size:10px;color:var(--text3);width:85px">Hoje</span>
+            <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden">
+              <div style="width:${pctHoje}%;height:100%;background:${colHoje};border-radius:2px;transition:width .4s"></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${colHoje};width:36px;text-align:right">${hHoje}/${metaDia}h</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:10px;color:var(--text3);width:85px">Semana</span>
+            <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden">
+              <div style="width:${Math.min(Math.round(hSemana/metaSemana*100),100)}%;height:100%;background:var(--steel);border-radius:2px;transition:width .4s"></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--steel2);width:36px;text-align:right">${hSemana}h</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:10px">
+        <button class="btn btn-outline btn-xs" style="border-color:var(--steel);color:var(--steel)" onclick="abrirLancamentoColab(${c.id})" title="Lançar horas para este colaborador">⏱ Lançar</button>
+        <button class="btn btn-outline btn-xs" onclick="verApontamentosColab(${c.id})" title="Ver apontamentos">📋 Ver</button>
+        <button class="btn btn-danger btn-sm" onclick="removeColab(${c.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════
+//  AÇÕES — SETORES
+// ════════════════════════════════
+function addSetor(){
+  const nome=document.getElementById('st-nome').value.trim();
+  if(!nome){alert('Informe o nome do setor.');return}
+  setores.push({id:nextSetorId++,nome,
+    atual:parseInt(document.getElementById('st-atual').value)||0,
+    meta:parseInt(document.getElementById('st-meta').value)||1,
+    hh:parseInt(document.getElementById('st-hh').value)||0,
+    hhmax:parseInt(document.getElementById('st-hhmax').value)||1
+  });
+  persist();closeModal('modal-setor');
+  ['st-nome','st-atual','st-meta','st-hh','st-hhmax'].forEach(id=>document.getElementById(id).value='');
+  renderSetores();updateSetorSelects();
+}
+function openSetorEdit(id){
+  const s=setores.find(x=>x.id===id);if(!s)return;
+  document.getElementById('st-edit-id').value=id;
+  document.getElementById('st-edit-nome').value=s.nome;
+  document.getElementById('st-edit-atual').value=s.atual;
+  document.getElementById('st-edit-meta').value=s.meta;
+  document.getElementById('st-edit-hh').value=s.hh;
+  document.getElementById('st-edit-hhmax').value=s.hhmax;
+  openModal('modal-setor-edit');
+}
+function saveSetorEdit(){
+  const id=parseInt(document.getElementById('st-edit-id').value);
+  const s=setores.find(x=>x.id===id);if(!s)return;
+  s.nome=document.getElementById('st-edit-nome').value.trim()||s.nome;
+  s.atual=parseInt(document.getElementById('st-edit-atual').value)||0;
+  s.meta=parseInt(document.getElementById('st-edit-meta').value)||1;
+  s.hh=parseInt(document.getElementById('st-edit-hh').value)||0;
+  s.hhmax=parseInt(document.getElementById('st-edit-hhmax').value)||1;
+  persist();closeModal('modal-setor-edit');renderSetores();updateSetorSelects();
+}
+function removeSetor(id){
+  if(!confirm('Remover setor?'))return;
+  setores=setores.filter(s=>s.id!==id);persist();renderSetores();updateSetorSelects();
+}
+function updateSetorSelects(){
+  const sel=document.getElementById('cl-setor');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML=setores.map(s=>`<option${s.nome===cur?' selected':''}>${s.nome}</option>`).join('');
+}
+
+// ════════════════════════════════
+//  AÇÕES — PROJETOS
+// ════════════════════════════════
+function addProjeto(){
+  const cod=document.getElementById('pj-cod').value.trim();
+  const nome=document.getElementById('pj-nome').value.trim();
+  if(!cod||!nome){alert('Preencha código e nome.');return}
+  // collect selected stages in order
+  const checked=[...document.querySelectorAll('#pj-etapas-sel input:checked')].map(i=>i.value);
+  if(!checked.length){alert('Selecione ao menos uma etapa do processo.');return}
+  projetos.push({id:nextProjId++,cod,nome,
+    mat:document.getElementById('pj-mat').value.trim(),
+    qtd:parseInt(document.getElementById('pj-qtd').value)||1,
+    respId:parseInt(document.getElementById('pj-resp').value),
+    prazo:document.getElementById('pj-prazo').value,
+    etapas:checked,         // lista individual de etapas do projeto
+    etapaIdx:0,             // índice atual dentro de etapas[]
+    etapa:checked[0],       // etapa atual (compatibilidade display)
+    status:'idle'});
+  persist();closeModal('modal-proj');
+  ['pj-cod','pj-nome','pj-mat','pj-qtd','pj-prazo'].forEach(id=>document.getElementById(id).value='');
+  renderProjetos();
+}
+function removeProj(id){
+  if(!confirm('Remover projeto?'))return;
+  projetos=projetos.filter(p=>p.id!==id);persist();renderProjetos();
+}
+
+// Registra 1 ocorrência de parada não planejada na semana atual
+function registrarParada(horas){
+  paradasSemana=checkResetParadas();
+  paradasSemana.horas=(paradasSemana.horas||0)+(horas||1);
+  paradasSemana.ocorrencias=(paradasSemana.ocorrencias||0)+1;
+  lsSet('paradas_data',paradasSemana);
+  // atualiza KPI no dashboard sem re-renderizar tudo
+  const pdEl=document.getElementById('dash-paradas-val');
+  const pdTr=document.getElementById('dash-paradas-trend');
+  if(pdEl){
+    pdEl.innerHTML=`${paradasSemana.horas}<span class="kpi-unit">h</span>`;
+    const oc=paradasSemana.ocorrencias;
+    pdTr.textContent=`${oc} ocorrência${oc!==1?'s':''} esta semana`;
+    pdTr.className='kpi-trend down';
+  }
+}
+
+function setProjetoParado(projId){
+  const p=projetos.find(pj=>pj.id===projId);if(!p)return;
+  const motivo=prompt(`🚨 PARADA NÃO PLANEJADA\n\nProjeto: ${p.cod} — ${p.nome}\nEtapa atual: ${p.etapa||'—'}\n\nDescreva o motivo da parada (obrigatório):`);
+  if(motivo===null)return; // cancelou
+  if(!motivo.trim()){alert('É necessário informar o motivo da parada.');return;}
+  p.status='stop';
+  p._motivoParada=motivo.trim();
+  p._dataParada=new Date().toISOString();
+  registrarParada(1);
+  persist();
+  renderProjetos();
+  renderDashboard();
+}
+
+function retornarProjeto(projId){
+  const p=projetos.find(pj=>pj.id===projId);if(!p)return;
+  const etapas=p.etapas||STAGE_NAMES;
+  const idx=p.etapaIdx||0;
+  p.status=idx>=etapas.length-1?'ok':'progress';
+  delete p._motivoParada;delete p._dataParada;
+  persist();renderProjetos();renderDashboard();
+}
+
+function advStage(id){
+  const p=projetos.find(pj=>pj.id===id);if(!p)return;
+  // support legacy projects without etapas array
+  if(!p.etapas){p.etapas=STAGE_NAMES;p.etapaIdx=STAGE_NAMES.indexOf(p.etapa)||0;}
+  if(p.etapaIdx<p.etapas.length-1){
+    p.etapaIdx++;p.etapa=p.etapas[p.etapaIdx];
+    p.status=p.etapaIdx===p.etapas.length-1?'ok':'progress';
+  }
+  persist();renderProjetos();
+}
+function backStage(id){
+  const p=projetos.find(pj=>pj.id===id);if(!p)return;
+  if(!p.etapas){p.etapas=STAGE_NAMES;p.etapaIdx=STAGE_NAMES.indexOf(p.etapa)||0;}
+  if(p.etapaIdx>0){
+    p.etapaIdx--;p.etapa=p.etapas[p.etapaIdx];
+    p.status=p.etapaIdx===0?'idle':'progress';
+  }
+  persist();renderProjetos();
+}
+
+// ════════════════════════════════
+//  AÇÕES — COLABORADORES
+// ════════════════════════════════
+function addColab(){
+  const nome=document.getElementById('cl-nome').value.trim();
+  if(!nome){alert('Preencha o nome.');return}
+  const setor=document.getElementById('cl-setor').value;
+  colaboradores.push({id:nextColabId++,nome,
+    cargo:document.getElementById('cl-cargo').value.trim(),setor,
+    mat:document.getElementById('cl-mat').value.trim()||`SS-00${nextColabId}`,
+    turno:document.getElementById('cl-turno').value,horas:0});
+  const s=setores.find(x=>x.nome===setor);
+  if(s)s.atual=colaboradores.filter(c=>c.setor===setor).length;
+  persist();closeModal('modal-colab');
+  ['cl-nome','cl-cargo','cl-mat'].forEach(id=>document.getElementById(id).value='');
+  renderColabs();
+}
+function removeColab(id){
+  if(!confirm('Remover colaborador?'))return;
+  const c=colaboradores.find(x=>x.id===id);
+  colaboradores=colaboradores.filter(x=>x.id!==id);
+  if(c){const s=setores.find(x=>x.nome===c.setor);if(s)s.atual=colaboradores.filter(x=>x.setor===c.setor).length;}
+  persist();renderColabs();
+}
+
+// ════════════════════════════════
+//  APONTAMENTO DE HORAS
+// ════════════════════════════════
+function abrirLancamentoColab(colabId){
+  const c=colaboradores.find(x=>x.id===colabId);if(!c)return;
+  const sel=document.getElementById('lh-colab');
+  sel.innerHTML=colaboradores.map(x=>`<option value="${x.id}"${x.id===colabId?' selected':''}>${x.nome} — ${x.setor}</option>`).join('');
+  lhAtualizaSetor();
+  openModal('modal-lancar-horas');
+}
+
+function lhAtualizaSetor(){
+  const sel=document.getElementById('lh-colab');
+  const colabId=parseInt(sel.value);
+  const c=colaboradores.find(x=>x.id===colabId);
+  if(c){
+    document.getElementById('lh-setor').value=c.setor;
+  }
+  // popular projetos em andamento
+  const projSel=document.getElementById('lh-proj');
+  const ativos=projetos.filter(p=>p.status==='progress'||p.status==='warn'||p.status==='idle');
+  if(!ativos.length){
+    projSel.innerHTML='<option value="">— Nenhum projeto em andamento —</option>';
+  } else {
+    projSel.innerHTML='<option value="">— Selecione o projeto —</option>'+ativos.map(p=>`<option value="${p.id}">${p.cod} — ${p.nome} (${p.etapa||'—'})</option>`).join('');
+  }
+  // barra de horas
+  lhAtualizaBarra();
+  // data padrão = hoje
+  if(!document.getElementById('lh-data').value){
+    document.getElementById('lh-data').value=new Date().toISOString().split('T')[0];
+  }
+  lhAtualizaMsg();
+}
+
+function lhAtualizaBarra(){
+  const h=parseFloat(document.getElementById('lh-horas')?.value)||0;
+  const pct=Math.min(Math.round(h/8*100),100);
+  const bar=document.getElementById('lh-horas-bar');
+  if(bar){bar.style.width=pct+'%';bar.style.background=h>=8?'var(--green)':h>0?'var(--accent)':'var(--text3)';}
+  lhAtualizaMsg();
+}
+
+function lhAtualizaMsg(){
+  const colabId=parseInt(document.getElementById('lh-colab')?.value);
+  const data=document.getElementById('lh-data')?.value;
+  const msgEl=document.getElementById('lh-horas-restantes-msg');if(!msgEl)return;
+  if(!colabId||!data){msgEl.textContent='';return;}
+  const sk=semanaKey(new Date(data+'T12:00:00'));
+  const hHoje=apontamentos.filter(a=>a.colabId===colabId&&a.data===data).reduce((s,a)=>s+(a.horas||0),0);
+  const hSemana=apontamentos.filter(a=>a.colabId===colabId&&a.semana===sk).reduce((s,a)=>s+(a.horas||0),0);
+  const restDia=Math.max(0,8-hHoje);
+  const c=colaboradores.find(x=>x.id===colabId);
+  const nomeAbrev=c?c.nome.split(' ')[0]:'—';
+  msgEl.innerHTML=`<strong style="color:var(--text)">${nomeAbrev}</strong> — Hoje: <span style="color:${hHoje>=8?'var(--green)':'var(--accent)'}">${hHoje}h lançadas</span> · Restam: <span style="color:var(--text2)">${restDia}h</span> · Semana: <span style="color:var(--steel2)">${hSemana}h / 40h</span>`;
+}
+
+function confirmarLancamento(){
+  const colabId=parseInt(document.getElementById('lh-colab').value);
+  const projId=parseInt(document.getElementById('lh-proj').value)||null;
+  const data=document.getElementById('lh-data').value;
+  const horas=parseFloat(document.getElementById('lh-horas').value)||0;
+  const just=document.getElementById('lh-justificativa').value.trim();
+  if(!colabId){alert('Selecione o colaborador.');return;}
+  if(!data){alert('Informe a data.');return;}
+  if(!projId){alert('Selecione o projeto em andamento.');return;}
+  if(horas<=0||horas>12){alert('Informe entre 0.5 e 12 horas.');return;}
+  if(!just){alert('A justificativa/atividade realizada é obrigatória.');return;}
+  const c=colaboradores.find(x=>x.id===colabId);
+  const p=projetos.find(x=>x.id===projId);
+  const sk=semanaKey(new Date(data+'T12:00:00'));
+  // verificar se vai ultrapassar 8h no dia
+  const hHoje=apontamentos.filter(a=>a.colabId===colabId&&a.data===data).reduce((s,a)=>s+(a.horas||0),0);
+  if(hHoje+horas>8.5){
+    if(!confirm(`${c?.nome} já tem ${hHoje}h lançadas neste dia. Com este lançamento ficará com ${hHoje+horas}h. Confirmar mesmo assim?`))return;
+  }
+  apontamentos.push({
+    id:nextApontId++,
+    colabId,colabNome:c?.nome||'',
+    projId,projCod:p?.cod||'',projNome:p?.nome||'',etapa:p?.etapa||'',
+    setor:c?.setor||'',data,semana:sk,horas,justificativa:just,
+    criadoEm:new Date().toISOString()
+  });
+  // atualizar horas acumuladas no colaborador
+  if(c)c.horas=(c.horas||0)+horas;
+  // atualizar hh do setor
+  const st=setores.find(x=>x.nome===c?.setor);
+  if(st)st.hh=(st.hh||0)+horas;
+  persist();
+  closeModal('modal-lancar-horas');
+  document.getElementById('lh-justificativa').value='';
+  document.getElementById('lh-horas').value='8';
+  renderColabs();
+}
+
+function verApontamentosColab(colabId){
+  const c=colaboradores.find(x=>x.id===colabId);if(!c)return;
+  document.getElementById('apont-colab-nome').textContent=c.nome;
+  const apColab=apontamentos.filter(a=>a.colabId===colabId).sort((a,b)=>b.data.localeCompare(a.data));
+  const sk=semanaKeyAtual();
+  const hSemana=apColab.filter(a=>a.semana===sk).reduce((s,a)=>s+(a.horas||0),0);
+  const hTotal=apColab.reduce((s,a)=>s+(a.horas||0),0);
+  const hoje=new Date().toISOString().split('T')[0];
+  const hHoje=apColab.filter(a=>a.data===hoje).reduce((s,a)=>s+(a.horas||0),0);
+  const res=document.getElementById('apont-resumo');
+  res.innerHTML=`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px">HOJE</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:${hHoje>=8?'var(--green)':'var(--accent)'}">${hHoje}h</div>
+      <div style="font-size:9px;color:var(--text3)">/ 8h meta</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px">SEMANA</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--steel)">${hSemana}h</div>
+      <div style="font-size:9px;color:var(--text3)">/ 40h meta</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px">TOTAL</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--text)">${hTotal}h</div>
+      <div style="font-size:9px;color:var(--text3)">${apColab.length} lançamento(s)</div>
+    </div>`;
+  const lista=document.getElementById('apont-lista');
+  if(!apColab.length){
+    lista.innerHTML='<div class="empty-state" style="padding:24px">Nenhum apontamento registrado ainda</div>';
+  } else {
+    lista.innerHTML=apColab.map(a=>{
+      const d=new Date(a.data+'T12:00:00');
+      const ds=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+      const col=a.horas>=8?'var(--green)':a.horas>=6?'var(--accent)':'var(--yellow)';
+      return`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:11px 14px;margin-bottom:7px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)">${ds}</span>
+            <span class="tag orange" style="font-size:9px">${a.projCod}</span>
+            <span style="font-size:11px;color:var(--text2)">${a.projNome}</span>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:${col}">${a.horas}h</span>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">Etapa: <span style="color:var(--text2)">${a.etapa}</span> · Setor: <span style="color:var(--steel2)">${a.setor}</span></div>
+        <div style="font-size:11px;color:var(--text);margin-top:5px;padding:5px 8px;background:var(--bg4);border-radius:3px">${a.justificativa}</div>
+      </div>`;
+    }).join('');
+  }
+  openModal('modal-ver-apontamentos');
+}
+
+// ════════════════════════════════
+//  MODAIS
+// ════════════════════════════════
+function openModal(id){
+  if(id==='modal-proj'){
+    const sel=document.getElementById('pj-resp');
+    if(!responsaveis.length){
+      sel.innerHTML='<option value="">— Vá em Responsáveis e cadastre primeiro —</option>';
+    } else {
+      sel.innerHTML=responsaveis.map(r=>`<option value="${r.id}">${r.nome}</option>`).join('');
+    }
+    const box=document.getElementById('pj-etapas-sel');
+    box.innerHTML=STAGES.map(s=>`
+      <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:13px;color:var(--text2)">
+        <input type="checkbox" value="${s.label.replace('\n',' ')}" style="accent-color:var(--accent);width:14px;height:14px">
+        ${s.icon} ${s.label.replace('\n',' ')}
+      </label>`).join('');
+  }
+  if(id==='modal-colab')updateSetorSelects();
+  if(id==='modal-lancar-horas'){
+    // Populate collaborator select if not already done via abrirLancamentoColab
+    const sel=document.getElementById('lh-colab');
+    if(!sel.options.length||sel.options.length===0){
+      if(!colaboradores.length){
+        sel.innerHTML='<option value="">— Cadastre colaboradores primeiro —</option>';
+      } else {
+        sel.innerHTML=colaboradores.map(c=>`<option value="${c.id}">${c.nome} — ${c.setor}</option>`).join('');
+      }
+    }
+    // Default date = today
+    const dataEl=document.getElementById('lh-data');
+    if(!dataEl.value) dataEl.value=new Date().toISOString().split('T')[0];
+    // Default horas = 8
+    document.getElementById('lh-horas').value='8';
+    lhAtualizaSetor();
+    lhAtualizaBarra();
+    // Bind input events (safe to call multiple times)
+    document.getElementById('lh-horas').oninput=lhAtualizaBarra;
+    document.getElementById('lh-data').oninput=lhAtualizaMsg;
+    document.getElementById('lh-colab').onchange=lhAtualizaSetor;
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+// ════════════════════════════════
+//  RESPONSÁVEIS
+// ════════════════════════════════
+function renderResponsaveis(){
+  const g=document.getElementById('resp-grid');if(!g)return;
+  if(!responsaveis.length){
+    g.innerHTML='<div class="empty-state"><div class="empty-icon">⊕</div>'
+      +'<div style="margin-bottom:8px">Nenhum responsável cadastrado ainda.</div>'
+      +'<button class="btn btn-accent btn-sm" onclick="openModal(\'modal-resp\')">＋ Adicionar primeiro responsável</button>'
+      +'</div>';
+    return;
+  }
+  g.innerHTML=responsaveis.map(r=>`
+    <div class="collab-item" id="resp-item-${r.id}">
+      <div class="avatar" style="background:linear-gradient(135deg,var(--accent),#c06010)">${ini(r.nome)}</div>
+      <div class="collab-info" id="resp-view-${r.id}">
+        <div class="collab-name">${r.nome}</div>
+        <div class="collab-role" style="color:var(--text3)">Responsável de Projetos</div>
+        <div class="collab-dept">${projetos.filter(p=>p.respId===r.id).length} projeto(s) atribuído(s)</div>
+      </div>
+      <div id="resp-edit-${r.id}" style="display:none;flex:1">
+        <input class="form-input" id="resp-input-${r.id}" value="${r.nome}" style="width:100%;font-size:13px">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+        <button class="btn btn-outline btn-sm" id="resp-btn-edit-${r.id}" onclick="toggleRespEdit(${r.id},true)">✏ Editar</button>
+        <button class="btn btn-accent btn-sm"  id="resp-btn-save-${r.id}" onclick="saveRespEdit(${r.id})" style="display:none">✓ Salvar</button>
+        <button class="btn btn-danger btn-sm" onclick="removeResp(${r.id})">✕ Remover</button>
+      </div>
+    </div>`).join('');
+}
+function toggleRespEdit(id,on){
+  document.getElementById('resp-view-'+id).style.display=on?'none':'block';
+  document.getElementById('resp-edit-'+id).style.display=on?'flex':'none';
+  document.getElementById('resp-btn-edit-'+id).style.display=on?'none':'inline-flex';
+  document.getElementById('resp-btn-save-'+id).style.display=on?'inline-flex':'none';
+  if(on)document.getElementById('resp-input-'+id).focus();
+}
+function saveRespEdit(id){
+  const r=responsaveis.find(x=>x.id===id);if(!r)return;
+  const v=document.getElementById('resp-input-'+id).value.trim();
+  if(!v){alert('O nome não pode estar vazio.');return}
+  r.nome=v;
+  persist();renderResponsaveis();
+}
+function editResp(id){toggleRespEdit(id,true);}
+function resetResponsaveis(){
+  if(!confirm('Remover TODOS os responsáveis? Esta ação não pode ser desfeita.'))return;
+  responsaveis=[];nextRespId=1;persist();renderResponsaveis();
+}
+function addResp(){
+  const nome=document.getElementById('rp-nome').value.trim();
+  if(!nome){alert('Informe o nome.');return}
+  responsaveis.push({id:nextRespId++,nome});
+  persist();closeModal('modal-resp');
+  document.getElementById('rp-nome').value='';
+  renderResponsaveis();
+}
+function removeResp(id){
+  if(!confirm('Remover responsável?'))return;
+  responsaveis=responsaveis.filter(r=>r.id!==id);
+  persist();renderResponsaveis();
+}
+
+// ════════════════════════════════
+//  EDITAR ETAPAS DO PROJETO
+// ════════════════════════════════
+function editProjEtapas(id){
+  const p=projetos.find(pj=>pj.id===id);if(!p)return;
+  document.getElementById('ep-proj-id').value=id;
+  document.getElementById('ep-proj-titulo').textContent=`${p.cod} — ${p.nome}`;
+  const etapas=p.etapas||STAGE_NAMES;
+  const box=document.getElementById('ep-etapas-sel');
+  box.innerHTML=STAGES.map(s=>{
+    const name=s.label.replace('\n',' ');
+    const chk=etapas.includes(name)?'checked':'';
+    return`<label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:13px;color:var(--text2)">
+      <input type="checkbox" value="${name}" ${chk} style="accent-color:var(--accent);width:14px;height:14px">
+      ${s.icon} ${name}
+    </label>`;
+  }).join('');
+  openModal('modal-edit-etapas');
+}
+function saveEtapasEdit(){
+  const id=parseInt(document.getElementById('ep-proj-id').value);
+  const p=projetos.find(pj=>pj.id===id);if(!p)return;
+  const checked=[...document.querySelectorAll('#ep-etapas-sel input:checked')].map(i=>i.value);
+  if(!checked.length){alert('Selecione ao menos uma etapa.');return}
+  p.etapas=checked;
+  // clamp current index
+  if(p.etapaIdx>=checked.length)p.etapaIdx=checked.length-1;
+  p.etapa=checked[p.etapaIdx];
+  persist();closeModal('modal-edit-etapas');renderProjetos();
+}
+
+// ════════════════════════════════
+//  CEP — CONTROLE ESTATÍSTICO
+// ════════════════════════════════
+function renderCEP(){
+  const el=document.getElementById('cep-content');if(!el)return;
+
+  const seed=function(s){let h=0;for(let i=0;i<s.length;i++){h=(Math.imul(31,h)+s.charCodeAt(i))|0}return Math.abs(h)};
+  const rng=function(s,i){return((seed(s+i)*9301+49297)%233280)/233280};
+
+  const META_OEE=78, UCL=META_OEE+8, LCL=Math.max(META_OEE-8,50);
+  const SEMANAS=['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11','S12'];
+  const machines=[
+    {name:'Laser Trumpf 3030',base:82},{name:'Laser Bystronic 2',base:71},
+    {name:'Dobradeira Amada 1',base:85},{name:'Dobradeira Amada 2',base:79},
+    {name:'Torno CNC Romi',base:68},{name:'Fresadora CNC',base:73},
+  ];
+
+  // Pre-compute all stats
+  var stats=machines.map(function(m){
+    var vals=SEMANAS.map(function(_,i){return Math.round(m.base+(rng(m.name,i)*14-7))});
+    var avg=Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length);
+    var std=Math.round(Math.sqrt(vals.map(function(v){return(v-avg)*(v-avg)}).reduce(function(a,b){return a+b},0)/vals.length)*10)/10;
+    var cp=std>0?Math.round((UCL-LCL)/(6*std)*100)/100:0;
+    var cpk=std>0?Math.min(Math.round((UCL-avg)/(3*std)*100)/100,Math.round((avg-LCL)/(3*std)*100)/100):0;
+    var ooc=vals.filter(function(v){return v>UCL||v<LCL}).length;
+    return{name:m.name,base:m.base,vals:vals,avg:avg,std:std,cp:cp,cpk:cpk,ooc:ooc};
+  });
+
+  // Count total OOC
+  var totalOOC=stats.reduce(function(a,s){return a+s.ooc},0);
+
+  // Build machine select options
+  var machOpts='';
+  machines.forEach(function(m){machOpts+='<option>'+m.name+'</option>';});
+
+  // Build capacity table rows
+  var cpkColor=function(v){return v>=1.33?'var(--green)':v>=1?'var(--yellow)':'var(--red)'};
+  var tableRows='';
+  stats.forEach(function(s){
+    var oocBadge=s.ooc>0?'<span class="status stop">'+s.ooc+' fora</span>':'<span class="status ok">Sob controle</span>';
+    tableRows+='<tr>'
+      +'<td>'+s.name+'</td>'
+      +'<td>'+s.avg+'%</td>'
+      +'<td>'+s.std+'</td>'
+      +'<td style="color:var(--red)">'+UCL+'%</td>'
+      +'<td style="color:var(--steel)">'+LCL+'%</td>'
+      +'<td style="color:'+cpkColor(s.cp)+';font-weight:600">'+s.cp+'</td>'
+      +'<td style="color:'+cpkColor(s.cpk)+';font-weight:600">'+s.cpk+'</td>'
+      +'<td>'+oocBadge+'</td>'
+      +'</tr>';
+  });
+
+  // Average Cp/Cpk
+  var avgCp=Math.round(stats.reduce(function(a,s){return a+s.cp},0)/stats.length*100)/100;
+  var avgCpk=Math.round(stats.reduce(function(a,s){return a+s.cpk},0)/stats.length*100)/100;
+
+  el.innerHTML=
+    '<div class="grid-4" style="margin-bottom:20px">'
+      +'<div class="kpi green"><div class="kpi-label">Cp Médio</div><div class="kpi-value">'+avgCp+'</div><div class="kpi-trend up">Capacidade do processo</div></div>'
+      +'<div class="kpi"><div class="kpi-label">Cpk Médio</div><div class="kpi-value">'+avgCpk+'</div><div class="kpi-trend neutral">Centralização</div></div>'
+      +'<div class="kpi steel"><div class="kpi-label">Pontos fora de controle</div><div class="kpi-value" id="cep-ooc">'+totalOOC+'</div><div class="kpi-trend neutral">nas últimas 12 semanas</div></div>'
+      +'<div class="kpi red"><div class="kpi-label">Máquinas críticas</div><div class="kpi-value">'+stats.filter(function(s){return s.cpk<1}).length+'</div><div class="kpi-trend down">Cpk abaixo de 1.0</div></div>'
+    +'</div>'
+    +'<div class="card" style="margin-bottom:20px">'
+      +'<div class="card-title-row">'
+        +'<span class="card-title">Carta de Controle Shewhart — OEE por Máquina (12 semanas)</span>'
+        +'<select class="form-select" id="cep-mach-sel" style="width:210px" onchange="refreshCEPChart()">'+machOpts+'</select>'
+      +'</div>'
+      +'<div style="padding:8px 0 4px;font-size:11px;color:var(--text3)">Pontos <span style="color:var(--red)">vermelhos</span> = fora dos limites de controle (UCL/LCL). Linha <span style="color:var(--accent)">âmbar</span> = meta OEE '+META_OEE+'%.</div>'
+      +'<div id="cep-chart-wrap" style="padding:4px 0"></div>'
+    +'</div>'
+    +'<div class="card" style="margin-bottom:20px">'
+      +'<div class="card-title">Índices de Capacidade do Processo</div>'
+      +'<div class="table-wrap"><table>'
+        +'<thead><tr><th>Máquina</th><th>OEE Médio</th><th>Desv. Padrão</th><th>UCL</th><th>LCL</th><th>Cp</th><th>Cpk</th><th>Status</th></tr></thead>'
+        +'<tbody>'+tableRows+'</tbody>'
+      +'</table></div>'
+    +'</div>'
+    +'<div class="section-row">'
+      +'<div class="card" style="flex:1">'
+        +'<div class="card-title">Histograma de Distribuição — OEE Global</div>'
+        +'<div id="cep-hist-wrap"></div>'
+      +'</div>'
+      +'<div class="card" style="flex:1">'
+        +'<div class="card-title">Alertas — Regras de Western Electric</div>'
+        +'<div id="cep-rules-wrap"></div>'
+      +'</div>'
+    +'</div>';
+
+  // Draw charts after innerHTML is set
+  var selMach=machines[0].name;
+  var selStat=stats[0];
+  drawCEPChart('cep-chart-wrap',SEMANAS,selStat.vals,META_OEE,UCL,LCL,selMach);
+  drawHistogram('cep-hist-wrap',stats,SEMANAS,META_OEE,UCL,LCL);
+  drawRules('cep-rules-wrap',selStat.vals,UCL,LCL,META_OEE);
+
+  // Store stats for chart refresh
+  window._cepStats=stats;
+  window._cepSemanas=SEMANAS;
+  window._cepMeta=META_OEE;
+  window._cepUCL=UCL;
+  window._cepLCL=LCL;
+}
+
+function refreshCEPChart(){
+  var sel=document.getElementById('cep-mach-sel');
+  if(!sel||!window._cepStats)return;
+  var name=sel.value;
+  var stat=window._cepStats.find(function(s){return s.name===name})||window._cepStats[0];
+  drawCEPChart('cep-chart-wrap',window._cepSemanas,stat.vals,window._cepMeta,window._cepUCL,window._cepLCL,name);
+  drawRules('cep-rules-wrap',stat.vals,window._cepUCL,window._cepLCL,window._cepMeta);
+}
+
+function drawCEPChart(containerId,labels,vals,meta,ucl,lcl,title){
+  var el=document.getElementById(containerId);if(!el)return;
+  var W=680,H=240,PL=42,PR=54,PT=22,PB=32;
+  var minV=lcl-12,maxV=ucl+12;
+  var xs=labels.map(function(_,i){return PL+i/(labels.length-1)*(W-PL-PR)});
+  var ys=function(v){return PT+(1-(v-minV)/(maxV-minV))*(H-PT-PB)};
+  var oocPts=vals.map(function(v,i){return(v>ucl||v<lcl)?i:-1}).filter(function(i){return i>=0});
+  var path='M'+vals.map(function(v,i){return xs[i]+','+ys(v)}).join('L');
+
+  // horizontal reference lines
+  var refLines='';
+  var refs=[{v:ucl,col:'rgba(224,80,80,.35)',lbl:'UCL '+ucl+'%'},{v:meta,col:'rgba(232,160,32,.35)',lbl:'CL '+meta+'%'},{v:lcl,col:'rgba(74,158,187,.35)',lbl:'LCL '+lcl+'%'}];
+  refs.forEach(function(r){
+    refLines+='<line x1="'+PL+'" y1="'+ys(r.v)+'" x2="'+(W-PR)+'" y2="'+ys(r.v)+'" stroke="'+r.col+'" stroke-width="1.2" stroke-dasharray="5,3"/>';
+    refLines+='<text x="'+(W-PR+4)+'" y="'+(ys(r.v)+4)+'" font-size="9" fill="'+r.col.replace('.35','.9')+'" font-family="JetBrains Mono,monospace">'+r.lbl+'</text>';
+  });
+
+  // y-axis labels
+  var yAxis='';
+  for(var v=lcl-10;v<=ucl+10;v+=5){
+    yAxis+='<line x1="'+PL+'" y1="'+ys(v)+'" x2="'+(PL-4)+'" y2="'+ys(v)+'" stroke="rgba(74,158,187,.2)" stroke-width="1"/>';
+    yAxis+='<text x="'+(PL-6)+'" y="'+(ys(v)+3)+'" text-anchor="end" font-size="8" fill="var(--text3)" font-family="JetBrains Mono,monospace">'+v+'</text>';
+  }
+
+  // data points
+  var points='';
+  vals.forEach(function(v,i){
+    var isOOC=oocPts.indexOf(i)>=0;
+    var fill=isOOC?'var(--red)':'var(--steel2)';
+    var r=isOOC?6:4;
+    points+='<circle cx="'+xs[i]+'" cy="'+ys(v)+'" r="'+r+'" fill="'+fill+'" stroke="var(--bg2)" stroke-width="1.5"/>';
+    points+='<text x="'+xs[i]+'" y="'+(ys(v)-(r+3))+'" text-anchor="middle" font-size="8" fill="'+fill+'" font-family="JetBrains Mono,monospace">'+v+'</text>';
+  });
+
+  // x labels
+  var xLabels='';
+  labels.forEach(function(l,i){
+    xLabels+='<text x="'+xs[i]+'" y="'+(H-4)+'" text-anchor="middle" font-size="9" fill="var(--text3)" font-family="JetBrains Mono,monospace">'+l+'</text>';
+  });
+
+  el.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="overflow:visible;display:block">'
+    +'<rect x="'+PL+'" y="'+PT+'" width="'+(W-PL-PR)+'" height="'+(H-PT-PB)+'" fill="rgba(15,19,24,.5)" rx="2"/>'
+    +refLines+yAxis
+    +'<path d="'+path+'" fill="none" stroke="var(--steel2)" stroke-width="2.2" opacity=".9"/>'
+    +points+xLabels
+    +'<line x1="'+PL+'" y1="'+PT+'" x2="'+PL+'" y2="'+(H-PB)+'" stroke="var(--border)" stroke-width="1"/>'
+    +'<line x1="'+PL+'" y1="'+(H-PB)+'" x2="'+(W-PR)+'" y2="'+(H-PB)+'" stroke="var(--border)" stroke-width="1"/>'
+    +'</svg>';
+}
+
+function drawHistogram(containerId,stats,semanas,meta,ucl,lcl){
+  var el=document.getElementById(containerId);if(!el)return;
+  var allVals=[];
+  stats.forEach(function(s){s.vals.forEach(function(v){allVals.push(v)})});
+  var bins=[];
+  for(var v=50;v<=100;v+=5)bins.push({min:v,max:v+5,count:0,label:''+v});
+  allVals.forEach(function(v){var b=bins.find(function(b){return v>=b.min&&v<b.max});if(b)b.count++});
+  var maxC=Math.max.apply(null,bins.map(function(b){return b.count}))||1;
+  var W=400,H=170,PL=32,PB=30,PT=12;
+  var bw=(W-PL)/bins.length;
+  var svg='<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="overflow:visible;display:block">';
+  bins.forEach(function(b,i){
+    var bh=Math.max(Math.round(b.count/maxC*(H-PT-PB)),b.count>0?2:0);
+    var x=PL+i*bw,y=H-PB-bh;
+    var inZone=b.min>=lcl&&b.max<=ucl;
+    var fill=inZone?'var(--steel)':'var(--red)';
+    svg+='<rect x="'+(x+1)+'" y="'+y+'" width="'+(bw-2)+'" height="'+bh+'" fill="'+fill+'" opacity=".75" rx="2"/>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="8" fill="var(--text3)" font-family="JetBrains Mono,monospace">'+b.min+'</text>';
+    if(b.count>0)svg+='<text x="'+(x+bw/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="8" fill="var(--text2)" font-family="JetBrains Mono,monospace">'+b.count+'</text>';
+  });
+  // meta line
+  var metaX=PL+(meta-50)/50*(W-PL);
+  svg+='<line x1="'+metaX+'" y1="'+PT+'" x2="'+metaX+'" y2="'+(H-PB)+'" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,3" opacity=".7"/>';
+  svg+='<line x1="'+PL+'" y1="'+(H-PB)+'" x2="'+W+'" y2="'+(H-PB)+'" stroke="var(--border)" stroke-width="1"/>';
+  svg+='<text x="'+(PL-4)+'" y="'+(H/2)+'" text-anchor="middle" font-size="8" fill="var(--text3)" font-family="JetBrains Mono,monospace" transform="rotate(-90,'+(PL-4)+','+(H/2)+')">Freq.</text>';
+  svg+='</svg>';
+  el.innerHTML=svg;
+}
+
+function drawRules(containerId,vals,ucl,lcl,meta){
+  var el=document.getElementById(containerId);if(!el)return;
+  var rules=[];
+  // Regra 1: ponto fora dos limites
+  vals.forEach(function(v,i){if(v>ucl||v<lcl)rules.push({label:'Regra 1 — Ponto fora de controle',info:'Semana S'+(i+1)+' · valor: '+v+'%',cls:'stop'})});
+  // Regra 2: 2 de 3 pontos além de 2σ
+  var mean=vals.reduce(function(a,b){return a+b},0)/vals.length;
+  var sd=Math.sqrt(vals.map(function(v){return(v-mean)*(v-mean)}).reduce(function(a,b){return a+b},0)/vals.length);
+  for(var i=2;i<vals.length;i++){
+    var w=[vals[i-2],vals[i-1],vals[i]];
+    var beyond=w.filter(function(v){return Math.abs(v-mean)>2*sd}).length;
+    if(beyond>=2)rules.push({label:'Regra 2 — 2/3 pontos além de 2σ',info:'S'+(i-1)+'–S'+(i+1)+' · valores: '+w.join(', '),cls:'warn'});
+  }
+  // Regra 3: 6 pontos em tendência
+  for(var j=5;j<vals.length;j++){
+    var run=vals.slice(j-5,j+1);
+    var inc=run.every(function(v,k){return k===0||v>run[k-1]});
+    var dec=run.every(function(v,k){return k===0||v<run[k-1]});
+    if(inc||dec){rules.push({label:'Regra 3 — Tendência de 6 pontos '+(inc?'crescente':'decrescente'),info:'S'+(j-4)+'–S'+(j+1),cls:'warn'});break;}
+  }
+  if(!rules.length){
+    el.innerHTML='<div style="text-align:center;padding:28px 16px;color:var(--green);font-size:13px">✓ Processo sob controle estatístico — nenhuma violação detectada</div>';
+    return;
+  }
+  var html='';
+  rules.forEach(function(r){
+    var bc=r.cls==='stop'?'var(--red)':'var(--yellow)';
+    html+='<div style="padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-left:3px solid '+bc+';border-radius:4px;margin-bottom:8px">'
+      +'<div style="font-size:12px;font-weight:600;color:var(--text)">'+r.label+'</div>'
+      +'<div style="font-size:11px;color:var(--text3);margin-top:3px">'+r.info+'</div>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+}
+
+// ════════════════════════════════
+//  HELPERS
+// ════════════════════════════════
+function statusBadge(s){const l={ok:'Concluído',progress:'Em Andamento',warn:'Atenção',stop:'Parado',idle:'Aguardando'};return`<span class="status ${s||'idle'}">${l[s]||s}</span>`}
+function fmt(d){if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`}
+function ini(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+
+// ════════════════════════════════
+//  RELÓGIO
+// ════════════════════════════════
+setInterval(()=>{document.getElementById('clockBadge').textContent=new Date().toLocaleTimeString('pt-BR')},1000);
+document.getElementById('clockBadge').textContent=new Date().toLocaleTimeString('pt-BR');
+
+// INIT
+updateSetorSelects();
+renderDashboard();
+renderResponsaveis();
+</script>
+</body>
+</html>
